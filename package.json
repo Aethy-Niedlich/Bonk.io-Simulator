@@ -1,0 +1,55 @@
+{
+  "name": "bonkio-sim",
+  "private": true,
+  "type": "module",
+  "description": "bonk.io physics simulator \u2014 headless, gamemode-aware, driven from Node or a JSON bridge",
+  "scripts": {
+    "fetch": "node scripts/fetch_assets.mjs",
+    "test": "node tests/test_engine.mjs && node tests/test_render.mjs && node tests/test_bundle.mjs && node tests/test_maps.mjs && node tests/test_joint_transform.mjs && node tests/test_modes.mjs && node tests/test_shaping.mjs && node tests/test_modes_vf.mjs && node tests/test_browser_death.mjs && node tests/test_consumers.mjs && python3 tests/test_python_pkg.py",
+    "play": "node server.mjs",
+    "frames": "node engine/dump_frames.mjs",
+    "build:web": "node engine/build_browser.mjs",
+    "render": "node engine/render_frames.mjs",
+    "gif": "python3 engine/pngs_to_gif.py",
+    "demo": "node engine/render_frames.mjs real 60 runs/bonk_frames_real 4 && node engine/render_frames.mjs classic 60 runs/bonk_frames_classic 3 && python3 engine/pngs_to_gif.py runs/bonk_frames_real docs/demo_bonk.gif 15 && python3 engine/pngs_to_gif.py runs/bonk_frames_classic docs/demo_bonk_classic.gif 15",
+    "import:map": "node engine/maps/import_map.mjs",
+    "build:lib": "node engine/build_lib.mjs"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "pixi.js-legacy": "^5.3.12"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "lz-string": "^1.5.0",
+    "ws": "^8.23.1"
+  },
+  "version": "1.0.0",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./render": "./engine/render_bonk.mjs",
+    "./bridge": "./engine/bridge.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "docs/",
+    "scripts/",
+    "pyproject.toml",
+    "engine/*.mjs",
+    "engine/*.js",
+    "engine/core/",
+    "engine/maps/",
+    "rl/bonkio_env.py",
+    "rl/bonkio_sim/",
+    "README.md",
+    "!engine/vendor/",
+    "!engine/bundle/",
+    "!engine/package-lib/"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

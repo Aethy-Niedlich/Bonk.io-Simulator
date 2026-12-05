@@ -1,0 +1,36 @@
+# proprietary bonk.io client files — never redistributed
+engine/vendor/raw/
+engine/vendor/bonk-core.mjs
+engine/vendor/box2d.esm.js
+
+node_modules/
+__pycache__/
+*.pyc
+runs/*.csv
+runs/*.json
+runs/*.png
+runs/*.gif
+runs/bonk_frames*/
+rl/checkpoints/*.pt
+.piPTmp/
+
+# fetch guard keeps the previous engine here
+engine/vendor/*.bak
+engine/vendor/bonk-core.*.mjs
+
+# library bundle output
+engine/package-lib/
+
+# python build leftovers (pip wheel / egg-info)
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# local experiment output (metrics + rendered frames stay on the machine that made them)
+runs/*
+!runs/.gitkeep
+
+# derived from bonk.io's client — same rule as engine/vendor/: fetch it, don't ship it
+engine/bundle/
+engine/dump_step.js

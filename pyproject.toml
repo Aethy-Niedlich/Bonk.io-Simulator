@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bonkio-sim"
+version = "1.0.0"
+description = "Python client for the bonk.io physics simulator (physics runs in Node)"
+readme = "docs/EMBEDDING.md"
+requires-python = ">=3.9"
+license = { text = "PROPRIETARY" }
+keywords = ["bonk.io", "physics", "simulator", "reinforcement-learning"]
+dependencies = ["numpy>=1.23"]
+
+# The client files bonk.io ships are proprietary and are never redistributed.
+# This package installs a Node-free *bridge client*: it needs a checkout of the
+# simulator with `npm install && npm run fetch` already run in it. Point
+# BONKIO_SIM_ROOT at that checkout if it is not the directory you install from.
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Games/Entertainment :: Simulation",
+]
+
+[project.optional-dependencies]
+# Not required: `bonkio_sim` ships minimal Box/Discrete stand-ins. Install this
+# if you want to hand envs to a library that type-checks against gymnasium.
+gymnasium = ["gymnasium>=0.29"]
+
+[project.urls]
+Documentation = "https://github.com/"
+
+[tool.setuptools]
+package-dir = { "" = "rl" }
+
+[tool.setuptools.packages.find]
+where = ["rl"]
+include = ["bonkio_sim*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]

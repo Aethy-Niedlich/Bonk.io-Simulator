@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>bonk renderer smoke</title>
+<body style="margin:0;background:#000">
+<div id="game_container" style="width:730px;height:500px"></div>
+<div id="xpbar" style="display:none"></div><div id="xpbarcontainer" style="display:none"></div>
+<div id="ingamemapcredit" style="display:none"></div><div id="ingamewinner" style="display:none"></div>
+<div id="ingamecountdown" style="display:none"></div>
+<script src="/engine/bundle/bonk-browser.js"></script>
+<script type="module">
+  const el = document.getElementById("status") || Object.assign(document.createElement("pre"),
+    { id: "status", style: "color:#0f0;font:12px monospace;position:fixed;top:0;left:0;z-index:9" });
+  document.body.appendChild(el);
+  const log = (m) => { el.textContent += m + "\n"; console.log("[smoke]", m); };
+
+  try {
+    const B = BONKBROWSER;
+    log("core keys: " + Object.keys(B.core).join(","));
+
+    B.setupGame({ width: 730, height: 500 });
+    const arena = await fetch("/engine/maps/volleyball.json").then(r => r.json());
+    const A = new B.BonkArena(B.core, {
+      arena: B.arenaFromMap(arena, "Volleyball"), n: 4,
+      gameSettings: { map: null, mo: "ar", bal: [], tea: true },
+    });
+    log("arena built: shapes=" + A.state.physics.shapes.length + " bodies=" + A.state.physics.bodies.length);
+
+    // CanvasHandler sizes itself from the container's *laid-out* dimensions, so
+    // wait for layout (a 0x0 container would freeze scaleRatio at 0).
+    const host = document.getElementById("game_container");
+    host.style.width = "730px"; host.style.height = "500px";
+    for (let i = 0; i < 120 && (host.offsetWidth < 700 || host.offsetHeight < 480); i++) {
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 16)));
+    }
+    log("container: " + host.offsetWidth + "x" + host.offsetHeight);
+    const ch = new B.core.CanvasHandler(host, true);
+    ch.setPlayerArray([0,1,2,3].map(i => ({
+      userName: "bot " + i, team: i % 2 ? 3 : 2, level: 1, ping: 20, ready: true, tabbed: false,
+      avatar: { bc: [460294, 3447003, 15158332, 3066993][i], layers: [] },
+    })));
+    log("CanvasHandler ok, scaleRatio=" + ch.scaleRatio);
+
+    for (let t = 0; t < 30; t++) A.step(A.state.discs.map(() => B.NOOP));
+    ch.render(A.state, A.state, 1, { bal: [], tea: true }, [], 30);
+    if (ch.foregroundFader) ch.foregroundFader.visible = false;
+    const r = B.getRenderer();
+    r.render(ch.stage);
+    log("rendered, canvas " + r.view.width + "x" + r.view.height);
+
+    const off = document.createElement("canvas");
+    off.width = r.view.width; off.height = r.view.height;
+    const c2 = off.getContext("2d");
+    c2.drawImage(r.view, 0, 0);
+    const d = c2.getImageData(0, 0, off.width, off.height).data;
+    const seen = new Set();
+    for (let i = 0; i < d.length; i += 4 * 97) seen.add(`${d[i]},${d[i+1]},${d[i+2]}`);
+    log("distinct colours: " + seen.size);
+    log(seen.size > 20 ? "PASS" : "FAIL");
+    document.title = seen.size > 20 ? "PASS" : "FAIL";
+  } catch (e) {
+    log("ERROR: " + e.message);
+    console.error(e);
+    document.title = "FAIL";
+  }
+</script>

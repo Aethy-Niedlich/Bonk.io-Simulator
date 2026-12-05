@@ -1,0 +1,14 @@
+# bonk.io's client files are proprietary: they must never leave this checkout.
+# `npm pack` / `npm publish` is the one path that would leak them, because the
+# package's "files" whitelist includes engine/. Consumers run `npm run fetch`
+# against their own prepared checkout instead (docs/EMBEDDING.md).
+engine/vendor/
+engine/bundle/
+engine/package-lib/
+
+# local working state
+runs/
+rl/checkpoints/
+tests/
+web/
+node_modules/

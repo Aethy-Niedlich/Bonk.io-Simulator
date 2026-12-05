@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bonk.io simulation — live player</title>
+<style>
+  :root{
+    --bg:#14161c; --panel:#1c1f28; --line:#2c3140; --txt:#e6e9f0; --dim:#8b93a7;
+    --accent:#4dd6c1; --hot:#ff5a5a; --gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #wrap{display:flex;flex-direction:column;height:100%;max-width:1180px;margin:0 auto;padding:14px;gap:10px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{font-size:16px;margin:0;letter-spacing:.2px;font-weight:650}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#232838;color:var(--dim);
+    border:1px solid var(--line)}
+  .pill b{color:var(--accent);font-weight:600}
+  .pill.ok{border-color:#2f6b60;background:#16241f}
+  .pill.ok b{color:#7ee2c4}
+  #stagebox{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;
+    background:#0d0f14;border:1px solid var(--line);box-shadow:0 10px 40px #0007}
+  canvas{display:block;width:100%;height:100%}
+  /* bonk.io renderer host: bonk sizes its canvas from this box's offset size */
+  /* visibility (not display) so the box still has a layout size for bonk */
+  #bonkbox{position:absolute;inset:0;background:#2c3e50;visibility:hidden;z-index:2}
+  #bonkbox.on{visibility:visible}
+  /* the fallback's HUD/card belong to the hand-drawn renderer */
+  #stagebox.bonk #hud, #stagebox.bonk #overlay{display:none}
+  #bonkbox canvas{width:100%!important;height:100%!important;object-fit:contain}
+  #hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;
+    font-size:11px;color:var(--dim);pointer-events:none}
+  #hud .k{display:inline-block;min-width:34px;padding:1px 5px;border-radius:4px;
+    background:#1b2030;border:1px solid var(--line);color:#cfd6e6;font-weight:600}
+  #overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  #overlay .card{background:#11141bdd;border:1px solid var(--line);border-radius:12px;
+    padding:14px 18px;text-align:center;backdrop-filter:blur(6px)}
+  #overlay .card.hide{display:none}
+  #overlay b{color:var(--accent)}
+  footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button.toggle{margin-left:auto;border:1px solid #2f4f6b;color:#9fc3e0}
+  button.toggle.on{background:#12463a;border-color:#2fbf8f;color:#8ff0c8}
+  button{background:#232838;color:var(--txt);border:1px solid var(--line);border-radius:8px;
+    padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+  button:hover{border-color:#3c4459;background:#2a3044}
+  button.on{background:#1f3b36;border-color:#2f6b60;color:#9df0e2}
+  .sep{flex:1}
+  .meter{width:120px;height:8px;border-radius:999px;background:#232838;overflow:hidden;border:1px solid var(--line)}
+  .meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4dd6c1,#ffd166);transition:width .05s}
+  .lg{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>bonk.io simulation</h1>
+    <span class="pill">physics: <b>real bonk.io engine</b></span>
+    <span class="pill" id="renderPill">renderer: <b id="renderName">bonk.io · starting…</b></span>
+    <span class="pill" id="arenaPill">arena: <b>—</b></span>
+    <span class="pill">30 Hz · <b id="tickPill">0</b></span>
+    <span class="pill">round <b id="roundPill">1</b></span>
+  </header>
+
+  <div id="stagebox">
+    <!-- bonk.io's own renderer draws here once it boots -->
+    <div id="bonkbox"></div>
+    <!-- fallback: hand-drawn Canvas2D player, hidden while bonk's renderer runs -->
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div><span class="k">←→</span> move</div>
+      <div><span class="k">↑</span> jump (hold to slam)</div>
+      <div><span class="k">X</span> heavy — harder to push, worse grip</div>
+      <div style="margin-top:6px">press any key to take control of the gold ball</div>
+    </div>
+    <div id="overlay"><div class="card" id="card">
+      <div style="font-size:13px;margin-bottom:6px">watching bots · <b>press a key to play</b></div>
+      <div style="font-size:11px;color:var(--dim)">← → move · ↑ jump · X heavy</div>
+    </div></div>
+  </div>
+
+  <footer>
+    <div class="lg">vigor <div class="meter"><i id="vig"></i></div></div>
+    <span class="pill" id="massPill">mass <b>1.00×</b></span>
+    <span class="pill" id="statePill">—</span>
+    <div class="sep"></div>
+    <button id="bClassic">classic</button>
+    <button id="bIsland">island</button>
+    <button id="bPillars">pillars</button>
+    <button id="bSpinner">spinner</button>
+    <button id="bDeath">deathbowl</button>
+    <button id="bReal">real “Volleyball”</button>
+    <button id="bWdb" title="WeiRd DeAth BalL — imported `sp` map (dbid 80622)">WeiRd DeAth BalL</button>
+    <button id="bGsp" title="Grapple test — single platform, swing to move (Z)">grapple test</button>
+    <button id="bGard" title="Death arrows test — enclosed arena, arrows kill (hold Z to aim, release to fire)">death arrows test</button>
+    <button id="bGar" title="Arrows test — open arena, arrows do not kill">arrows test</button>
+    <button id="bGv" title="VTOL test — no platforms, fly with the up/left/right jets; the outer ring kills">VTOL test</button>
+    <button id="bGf" title="Football test — two goals, X kicks the ball">football test</button>
+    <button id="bPolicy" class="toggle" title="Let the trained volleyball policy drive a bot">trained bot: off</button>
+  </footer>
+</div>
+
+<!-- bonk.io's own engine + renderer (esbuild bundle of engine/browser_boot.js) -->
+<script src="/engine/bundle/bonk-browser.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d', { alpha: false });
+  const $ = id => document.getElementById(id);
+
+  let map = null, frame = null;
+  let scale = 1, ox = 0, oy = 0;
+
+  // ── fetch map, then stream frames ────────────────────────────────────────
+  async function loadMap() {
+    map = await (await fetch('/api/map')).json();
+    $('arenaPill').innerHTML = 'arena: <b>' + (map.name ?? '—') + '</b>';
+    // map.name is the server-side arena key ("real", "classic", ...)
+    const ids = { classic:'bClassic', island:'bIsland', pillars:'bPillars',
+                  spinner:'bSpinner', deathbowl:'bDeath', real:'bReal', wdb:'bWdb',
+                  gsp:'bGsp', gard:'bGard', gar:'bGar', gv:'bGv', gf:'bGf' };
+    document.querySelectorAll('footer button').forEach(b => b.classList.remove('on'));
+    if (ids[map.name]) $(ids[map.name]).classList.add('on');
+    $('arenaPill').innerHTML = 'arena: <b>' + (map.label ?? map.name ?? '—') + '</b>';
+    resize();
+  }
+
+  const es = new EventSource('/events');
+  let seenArena = null;
+  es.onmessage = e => {
+    frame = JSON.parse(e.data);
+    // bonk's own renderer is driving the stage: hand it the frame and stop.
+    if (window.__BONK_PUSH) {
+      window.__BONK_PUSH(frame);
+      if (frame.arena && seenArena && frame.arena !== seenArena) {
+        seenArena = frame.arena;
+        loadMap().then(() => window.__BONK_RELOAD && window.__BONK_RELOAD());
+      }
+      seenArena = frame.arena;
+      return;
+    }
+    if (!map) return;
+    if (frame.arena && seenArena && frame.arena !== seenArena) loadMap();
+    seenArena = frame.arena;
+    $('tickPill').textContent = frame.tick;
+    $('roundPill').textContent = frame.round;
+    draw();
+  };
+
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    if (!map) return;
+    const W = map.stage.w / map.ppm, H = map.stage.h / map.ppm;   // world size
+    const s = Math.min(cv.width / W, cv.height / H);
+    scale = s; ox = (cv.width - W * s) / 2; oy = (cv.height - H * s) / 2;
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  // world (meters, y down) -> canvas px
+  const px = (x, y) => [ox + x * scale, oy + y * scale];
+
+  // ── renderer ─────────────────────────────────────────────────────────────
+  function bodyOf(b) { return b; }
+
+  // Mirrors Physics.step()'s shape construction exactly:
+  //   bx: corners = rotate((±w/2, ±h/2), sh.a) + sh.c, then body transform
+  //   ci: local centre = sh.c, radius sh.r, then body transform
+  //   po: vertices are already body-local — step() ignores po.c and po.a
+  // body transform is: world = rotate(local, body.a) + body.p
+  function drawShape(sh, body, fx) {
+    const bx = body.p[0], by = body.p[1], ba = body.a || 0;
+    const [tx, ty] = px(bx, by);
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(ba);
+    ctx.beginPath();
+    if (sh.type === 'bx') {
+      const cx = (sh.c?.[0] || 0) * scale, cy = (sh.c?.[1] || 0) * scale;
+      ctx.translate(cx, cy);
+      ctx.rotate(sh.a || 0);
+      ctx.rect(-sh.w / 2 * scale, -sh.h / 2 * scale, sh.w * scale, sh.h * scale);
+    } else if (sh.type === 'ci') {
+      const cx = (sh.c?.[0] || 0) * scale, cy = (sh.c?.[1] || 0) * scale;
+      ctx.arc(cx, cy, sh.r * scale, 0, Math.PI * 2);
+    } else if (sh.type === 'po') {
+      sh.v.forEach((p, i) => {
+        const X = p[0] * scale, Y = p[1] * scale;
+        i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      });
+      ctx.closePath();
+    }
+    const col = (fx.f >>> 0);
+    const r = (col >> 16) & 255, g = (col >> 8) & 255, b = col & 255;
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    if (fx.d) { ctx.shadowColor = 'rgba(255,70,70,.55)'; ctx.shadowBlur = 18; }
+    ctx.fill('evenodd');
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function draw() {
+    if (!map || !frame) return;
+    const W = map.stage.w / map.ppm, H = map.stage.h / map.ppm;
+
+    // backdrop
+    ctx.fillStyle = '#0d0f14';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    const [x0, y0] = px(0, 0);
+    ctx.fillStyle = '#151922';
+    ctx.fillRect(x0, y0, W * scale, H * scale);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, y0, W * scale, H * scale);
+    ctx.clip();
+
+    // subtle grid
+    ctx.strokeStyle = '#1b2130'; ctx.lineWidth = 1;
+    for (let gx = 0; gx <= W; gx += 5) {
+      const [X] = px(gx, 0); ctx.beginPath(); ctx.moveTo(X, y0); ctx.lineTo(X, y0 + H*scale); ctx.stroke();
+    }
+    for (let gy = 0; gy <= H; gy += 5) {
+      const [, Y] = px(0, gy); ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(x0 + W*scale, Y); ctx.stroke();
+    }
+
+    // map geometry: decoration (np) first and dimmed, then solid colliders.
+    // `frame.bodies` are the live poses from the engine (moving platforms, the
+    // ball, the indicator bar); map.bodies is only the round-start layout.
+    const liveBodies = (frame.bodies && frame.bodies.length ? frame.bodies : map.bodies)
+      .filter(Boolean)
+      .map((b, i) => (b && b.p ? b : { p: map.bodies[i]?.p ?? [0, 0], a: 0, fx: map.bodies[i]?.fx }));
+    // NB: no filtering on body.p — a body parked outside the stage often carries a
+    // large shape centre offset that puts its panel back inside the court. The
+    // stage clip below takes care of anything genuinely out of frame.
+    const solid = [];
+    liveBodies.forEach(body => {
+      (body.fx || []).forEach(fi => {
+        const fx = map.fixtures[fi];
+        if (!fx) return;
+        const sh = map.shapes[fx.sh];
+        if (!sh) return;
+        if (fx.np) {
+          ctx.globalAlpha = 0.30;
+          drawShape(sh, body, fx);
+          ctx.globalAlpha = 1;
+        } else solid.push([sh, body, fx]);
+      });
+    });
+    solid.forEach(([sh, body, fx]) => drawShape(sh, body, fx));
+
+    // players
+    const R = 1.0;
+    const pal = ['#4dd6c1','#7aa2ff','#c58bff','#ffb86b','#ff7b9c','#8ce99a','#f7d774','#9ad0ff'];
+    frame.discs.forEach(d => {
+      if (!d) return;
+      const [cx, cy] = px(d.x, d.y);
+      const r = R * scale;
+      const col = d.you ? '#ffd166' : pal[d.i % pal.length];
+      // shadow / trail
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.98, 0, Math.PI * 2);
+      ctx.fillStyle = d.heavy ? 'rgba(255,120,120,.20)' : 'rgba(0,0,0,.35)';
+      ctx.fill();
+      // body
+      const grad = ctx.createRadialGradient(cx - r*0.35, cy - r*0.4, r*0.15, cx, cy, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.25, col);
+      grad.addColorStop(1, shade(col, d.heavy ? -0.45 : -0.2));
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.lineWidth = Math.max(1, r*0.10);
+      ctx.strokeStyle = d.heavy ? '#ff5a5a' : '#0b0d12';
+      ctx.stroke();
+      // heavy ring
+      if (d.heavy) {
+        ctx.beginPath(); ctx.arc(cx, cy, r*1.22, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(255,90,90,.85)'; ctx.lineWidth = Math.max(1.5, r*0.14); ctx.stroke();
+      }
+      // spin marker
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(d.a || 0);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r*0.55, 0);
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, r*0.12); ctx.stroke();
+      ctx.restore();
+      // you marker
+      if (d.you) {
+        ctx.beginPath(); ctx.arc(cx, cy, r*1.45, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(255,209,102,.9)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#ffd166'; ctx.font = `600 ${Math.max(9, r*0.8)}px system-ui`;
+        ctx.textAlign = 'center'; ctx.fillText('you', cx, cy - r*1.7);
+      }
+      // vigor arc
+      if (d.vigor < 1000) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r*1.3, -Math.PI/2, -Math.PI/2 + Math.PI*2*(d.vigor/1000));
+        ctx.strokeStyle = 'rgba(122,162,255,.9)'; ctx.lineWidth = Math.max(1.5, r*0.12); ctx.stroke();
+      }
+    });
+
+    // effects
+    frame.flash.forEach(f => {
+      const k = 1 - f.t / f.life;
+      const [cx, cy] = px(f.x, f.y);
+      if (f.kind === 'bonk') {
+        ctx.beginPath(); ctx.arc(cx, cy, (1.1 + (1-k)*1.6) * scale, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(255,255,255,${0.6*k})`; ctx.lineWidth = 2.5; ctx.stroke();
+      } else if (f.kind === 'death') {
+        ctx.beginPath(); ctx.arc(cx, cy, (0.8 + (1-k)*3.2) * scale, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(255,90,90,${0.85*k})`; ctx.lineWidth = 3; ctx.stroke();
+      } else if (f.kind === 'round') {
+        ctx.fillStyle = `rgba(255,209,102,${0.85*k})`;
+        ctx.font = `700 ${Math.round(scale*2.2)}px system-ui`;
+        ctx.textAlign = 'center';
+        ctx.fillText(f.w >= 0 ? `player ${f.w} wins the round` : 'round over',
+          cx, cy - (1-k)*scale*2);
+      }
+    });
+
+    ctx.restore();
+
+    // footer meters
+    const you = frame.discs[0];
+    if (you) {
+      $('vig').style.width = (you.vigor/10) + '%';
+      $('massPill').innerHTML = 'mass <b>' + you.mass.toFixed(2) + '×</b>';
+      $('statePill').textContent = you.heavy ? 'HEAVY' : (Math.abs(you.vy) < 0.6 ? 'grounded' : 'airborne');
+    } else {
+      $('vig').style.width = '0%';
+      $('statePill').textContent = 'eliminated';
+    }
+  }
+
+  function shade(hex, amt) {
+    const c = hex.replace('#','');
+    let r = parseInt(c.slice(0,2),16), g = parseInt(c.slice(2,4),16), b = parseInt(c.slice(4,6),16);
+    r = Math.round(Math.min(255, Math.max(0, r + 255*amt)));
+    g = Math.round(Math.min(255, Math.max(0, g + 255*amt)));
+    b = Math.round(Math.min(255, Math.max(0, b + 255*amt)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // ── input ────────────────────────────────────────────────────────────────
+  const keys = { left:false, right:false, up:false, down:false, action:false };
+  // ── input transport ──────────────────────────────────────────────────────
+  // The server steps at 30 Hz and applies the newest input *before* each step,
+  // so the only avoidable delay is the trip there. A WebSocket carries one byte
+  // per keypress (6-bit mask); a POST fallback keeps it working without ws.
+  const MASK = { left:1, right:2, up:4, down:8, action:16, action2:32 };
+  let mask = 0, inputWs = null, wsOpen = false;
+
+  function computeMask() {
+    let m = 0;
+    for (const k in MASK) if (keys[k]) m |= MASK[k];
+    return m;
+  }
+
+  function connectInput() {
+    try {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      inputWs = new WebSocket(proto + "//" + location.host + "/api/in");
+      inputWs.binaryType = "arraybuffer";
+      inputWs.onopen = () => { wsOpen = true; inputWs.send(String.fromCharCode(mask)); };
+      inputWs.onclose = () => { wsOpen = false; setTimeout(connectInput, 1000); };
+      inputWs.onerror = () => { wsOpen = false; };
+    } catch (e) {
+      console.warn("[input] websocket unavailable, using POST", e.message);
+    }
+  }
+  connectInput();
+
+  function sendInput() {
+    mask = computeMask();
+    if (wsOpen && inputWs) {
+      inputWs.send(String.fromCharCode(mask));
+      return;
+    }
+    fetch('/api/input', { method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify(keys) }).catch(()=>{});
+  }
+
+  // Safety net: if the mask on screen ever differs from what the server last got
+  // (missed keyup when the tab loses focus, say), push it again next frame.
+  let lastSent = -1;
+  (function pump() {
+    const m = computeMask();
+    if (m !== lastSent && wsOpen && inputWs) {
+      inputWs.send(String.fromCharCode(m));
+      lastSent = m; mask = m;
+    }
+    requestAnimationFrame(pump);
+  })();
+
+  // ── keyboard ────────────────────────────────────────────────────────────
+  const KEYMAP = {
+    ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+    ArrowUp: 'up', KeyW: 'up', Space: 'up', ArrowDown: 'down', KeyS: 'down',
+    KeyX: 'action', ShiftLeft: 'action', KeyZ: 'action2',
+  };
+  function setKey(code, down, e) {
+    const k = KEYMAP[code];
+    if (!k) return;
+    e.preventDefault();
+    $('card').classList.add('hide');
+    if (keys[k] === down) return;      // ignore OS key-repeat
+    keys[k] = down;
+    sendInput();
+  }
+  window.addEventListener('keydown', e => { if (e.repeat) return; setKey(e.code, true, e); });
+  window.addEventListener('keyup', e => setKey(e.code, false, e));
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; sendInput(); });
+
+  // mobile: on-screen sticks
+  let touchState = {};
+  cv.addEventListener('touchstart', e => { $('card').classList.add('hide'); handleTouch(e); }, {passive:false});
+  cv.addEventListener('touchmove', handleTouch, {passive:false});
+  cv.addEventListener('touchend', () => { for (const k in keys) keys[k]=false; sendInput(); });
+  function handleTouch(e) {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    const t = e.touches[0]; if (!t) return;
+    const fx = (t.clientX - r.left) / r.width, fy = (t.clientY - r.top) / r.height;
+    keys.left = fx < 0.42; keys.right = fx > 0.58;
+    keys.up = fy < 0.55; keys.action = fy > 0.8;
+    sendInput();
+  }
+
+  // ── arena switching (in place, no page reload) ──────────────────────────
+  const names = { bClassic:'classic', bIsland:'island', bPillars:'pillars',
+                  bSpinner:'spinner', bDeath:'deathbowl', bReal:'real', bWdb:'wdb',
+                  bGsp:'gsp', bGard:'gard', bGar:'gar', bGv:'gv', bGf:'gf' };
+  let switching = false;
+  let policyOn = false;   // is the trained policy driving a bot slot?
+  async function switchArena(name, bots) {
+    if (switching) return;
+    switching = true;
+    try {
+      const qs = new URLSearchParams({ name });
+      if (bots) qs.set('bots', bots);
+      const r = await fetch('/api/arena?' + qs);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      map = j.map;                     // fresh geometry for this arena
+      if (window.__BONK_RELOAD) await window.__BONK_RELOAD();
+      $('arenaPill').innerHTML = 'arena: <b>' + (map.name ?? '—') + '</b>';
+      $('card').classList.add('hide');
+      Object.entries(names).forEach(([id, a]) => $(id).classList.toggle('on', a === name));
+      if (j.policyBots !== undefined) renderPolicyToggle(j.policyBots);
+      resize();
+    } catch (e) {
+      console.error('arena switch failed', e);
+      $('statePill').textContent = 'switch failed';
+      $('arenaPill').innerHTML = 'arena switch failed: <b>' + (e.message ?? e) + '</b>';
+    } finally {
+      switching = false;
+    }
+  }
+  Object.entries(names).forEach(([id, name]) => {
+    $(id).onclick = () => switchArena(name);
+  });
+  // The trained policy is a separate switch: it takes over a bot slot on
+  // whatever arena is loaded, and the server reports how many slots it drives.
+  function renderPolicyToggle(policyBots) {
+    policyOn = !!policyBots;
+    const b = $('bPolicy');
+    if (!b) return;
+    b.classList.toggle('on', policyOn);
+    b.textContent = policyOn ? 'trained bot: on' : 'trained bot: off';
+    b.title = policyOn
+      ? 'The trained volleyball policy is driving ' + policyBots + ' bot slot(s)'
+      : 'Let the trained volleyball policy drive a bot';
+  }
+  async function togglePolicy() {
+    const qs = new URLSearchParams({ name: map?.name ?? 'real' });
+    qs.set('policy', policyOn ? 0 : 1);
+    try {
+      const r = await fetch('/api/arena?' + qs);
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'switch failed');
+      map = j.map;
+      renderPolicyToggle(j.policyBots);
+      if (window.__BONK_RELOAD) await window.__BONK_RELOAD();
+      $('statePill').textContent = j.policyBots ? 'trained bot driving a slot' : 'trained bot off';
+    } catch (e) {
+      console.error('policy toggle failed', e);
+      $('statePill').textContent = 'policy toggle failed';
+    }
+  }
+  loadMap().then(() => {
+    resize();
+    fetch('/api/debug').then(r => r.json()).then(d => renderPolicyToggle(d.policyBots)).catch(() => {});
+  });
+
+  // ── bonk.io's own renderer (preferred) ───────────────────────────────────
+  import('/web/bonk-player.mjs')
+    .then(m => m.startBonkPlayer())
+    .then(r => {
+      $('renderName').textContent = 'bonk.io CanvasHandler';
+      $('renderPill').classList.add('ok');
+      console.info('[renderer] bonk.io CanvasHandler ready', r);
+    })
+    .catch(err => {
+      // The Canvas2D sketch is a *diagnostic*, not a renderer: it draws a crude
+      // field and (on non-classic maps) nothing but a ball, which made a broken
+      // bonk handler look like a working-but-ugly arena. Say so loudly instead,
+      // and put the reason on screen where it can be read and copied.
+      console.error('[renderer] bonk.io renderer FAILED:', err);
+      $('renderName').textContent = 'Canvas2D fallback (bone renderer failed)';
+      $('renderPill').classList.remove('ok');
+      $('renderPill').classList.add('bad');
+      document.getElementById('bonkbox').style.display = 'none';
+      $('cv').style.display = '';
+      const why = document.getElementById('renderWhy') ?? (() => {
+        const d = document.createElement('div');
+        d.id = 'renderWhy';
+        d.style.cssText = 'position:fixed;left:12px;bottom:12px;right:12px;z-index:99;'
+          + 'background:#40161a;border:1px solid #a33;color:#ffd9d9;padding:8px 10px;'
+          + 'border-radius:8px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap';
+        document.body.appendChild(d);
+        return d;
+      })();
+      why.textContent = 'bonk.io renderer failed — Canvas2D is only a fallback sketch.\n'
+        + (err && (err.stack || err.message) || String(err));
+    });
+  // wired last: every helper above is defined by the time this runs
+  const policyBtn = document.getElementById('bPolicy');
+  if (policyBtn) policyBtn.onclick = togglePolicy;
+})();
+</script>
+</body>
+</html>

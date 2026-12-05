@@ -1,0 +1,1127 @@
+{
+ "name": "WeiRd DeAth BalL",
+ "slug": "weird_death_ball",
+ "author": "jin0412",
+ "mid": 80622,
+ "mm": {
+  "a": "jin0412",
+  "n": "WeiRd DeAth BalL ",
+  "dbv": 2,
+  "dbid": 80622,
+  "authid": -1,
+  "date": "",
+  "rxid": 0,
+  "rxn": "",
+  "rxa": "",
+  "rxdb": 1,
+  "cr": [
+   "jin0412"
+  ],
+  "pub": false,
+  "mo": "sp",
+  "vu": 276743,
+  "vd": 60925
+ },
+ "ms": {
+  "re": false,
+  "nc": false,
+  "pq": 1,
+  "gd": 25,
+  "fl": false
+ },
+ "capZones": [
+  {
+   "n": "Cap Zone",
+   "ty": 3,
+   "l": 0.01,
+   "i": 3,
+   "p": 0,
+   "o": -1,
+   "ot": -1,
+   "f": -1
+  },
+  {
+   "n": "Cap Zone",
+   "ty": 2,
+   "l": 0.01,
+   "i": 2,
+   "p": 0,
+   "o": -1,
+   "ot": -1,
+   "f": -1
+  }
+ ],
+ "physics": {
+  "shapes": [
+   {
+    "type": "bx",
+    "w": 36.25,
+    "h": 0.4166666666666667,
+    "c": [
+     0,
+     41.666666666666664
+    ],
+    "a": 0.6283185307179586,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 36.25,
+    "h": 0.4166666666666667,
+    "c": [
+     0,
+     41.666666666666664
+    ],
+    "a": -0.6283185307179586,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 8.333333333333334,
+    "h": 8333.25,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 8.333333333333334,
+    "h": 8333.25,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "ci",
+    "r": 1.0416666666666667,
+    "c": [
+     0,
+     0
+    ],
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 1.6666666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 1.6666666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0.7853981633974483,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 2.0833333333333335,
+    "h": 8333.25,
+    "c": [
+     62.5,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 2.0833333333333335,
+    "h": 8333.25,
+    "c": [
+     -62.5,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 60.416666666666664,
+    "h": 1.6666666666666667,
+    "c": [
+     0,
+     -21.25
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 2.0833333333333335,
+    "h": 83.25,
+    "c": [
+     29.583333333333332,
+     -35.416666666666664
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 2.0833333333333335,
+    "h": 83.25,
+    "c": [
+     -29.583333333333332,
+     -35.416666666666664
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 4.166666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     -29.166666666666668,
+     18.75
+    ],
+    "a": 0.3490658503988659,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 4.166666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     29.166666666666668,
+     18.75
+    ],
+    "a": -0.3490658503988659,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 4.166666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     1.8333333333333333,
+     18.75
+    ],
+    "a": 0.3490658503988659,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 4.166666666666667,
+    "h": 1.6666666666666667,
+    "c": [
+     -1.8333333333333333,
+     18.75
+    ],
+    "a": -0.3490658503988659,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 62.5,
+    "h": 2.0833333333333335,
+    "c": [
+     0,
+     19.791666666666668
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 0.08333333333333333,
+    "h": 83.25,
+    "c": [
+     -30.416666666666668,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 0.08333333333333333,
+    "h": 83.25,
+    "c": [
+     30.416666666666668,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 0.08333333333333333,
+    "h": 83.25,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   },
+   {
+    "type": "bx",
+    "w": 83.25,
+    "h": 83.25,
+    "c": [
+     0,
+     0
+    ],
+    "a": 0,
+    "sk": false
+   }
+  ],
+  "fixtures": [
+   {
+    "sh": 0,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 5209260,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 1,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 5209260,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 2,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 5209260,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 3,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 5209260,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 4,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 65793,
+    "d": true,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 5,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 65793,
+    "d": false,
+    "np": true,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 6,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 65793,
+    "d": false,
+    "np": true,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 7,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 8,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 9,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 10,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 11,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 12,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 13,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 14,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 15,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 16,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 4079166,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 17,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 16645629,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 18,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 16645629,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 19,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 16645629,
+    "d": false,
+    "np": false,
+    "ng": false,
+    "ig": false
+   },
+   {
+    "sh": 20,
+    "n": "Unnamed Shape",
+    "fr": null,
+    "fp": null,
+    "re": null,
+    "de": null,
+    "f": 2236962,
+    "d": false,
+    "np": true,
+    "ng": false,
+    "ig": false
+   }
+  ],
+  "bodies": [
+   {
+    "p": [
+     76.66666666666667,
+     9.416666666666666
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     0
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Unnamed",
+     "fric": 0.5,
+     "fricp": false,
+     "re": 3,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     -15.833333333333334,
+     9.416666666666666
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     1
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Unnamed",
+     "fric": 0.5,
+     "fricp": false,
+     "re": 3,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     -27.916666666666668,
+     20.833333333333332
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     2
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "red win",
+     "fric": 0.5,
+     "fricp": false,
+     "re": 0.8,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": false,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     88.75,
+     20.833333333333332
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     3
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "blue win",
+     "fric": 0.5,
+     "fricp": false,
+     "re": 0.8,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": false,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     30.416666666666668,
+     37.083333333333336
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": -0.3333333333333333,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     4,
+     5,
+     6
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "d",
+     "n": "DeathBall",
+     "fric": -1,
+     "fricp": false,
+     "re": -1,
+     "de": 0.05,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 4,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     30.416666666666668,
+     20.833333333333332
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Walls",
+     "fric": 0,
+     "fricp": false,
+     "re": -1,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 4,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": true,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     30.416666666666668,
+     20.833333333333332
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Base",
+     "fric": -1,
+     "fricp": true,
+     "re": -1,
+     "de": 0.06,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": true,
+     "f_2": true,
+     "f_3": false,
+     "f_4": true
+    }
+   },
+   {
+    "p": [
+     30.416666666666668,
+     4.166666666666667
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     17,
+     18,
+     19
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Barriers",
+     "fric": 0,
+     "fricp": false,
+     "re": -1,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": true,
+     "f_c": 1,
+     "f_p": true,
+     "f_1": false,
+     "f_2": false,
+     "f_3": false,
+     "f_4": false
+    }
+   },
+   {
+    "p": [
+     30.416666666666668,
+     20.833333333333332
+    ],
+    "a": 0,
+    "lv": [
+     0,
+     0
+    ],
+    "av": 0,
+    "cf": {
+     "x": 0,
+     "y": 0,
+     "w": true,
+     "ct": 0
+    },
+    "fx": [
+     20
+    ],
+    "fz": {
+     "on": false,
+     "x": 0,
+     "y": 0,
+     "d": true,
+     "p": true,
+     "a": true,
+     "t": 0,
+     "cf": 0
+    },
+    "s": {
+     "type": "s",
+     "n": "Background",
+     "fric": 0.5,
+     "fricp": false,
+     "re": 0.8,
+     "de": 0.3,
+     "ld": 0,
+     "ad": 0,
+     "fr": false,
+     "bu": false,
+     "f_c": 1,
+     "f_p": false,
+     "f_1": false,
+     "f_2": false,
+     "f_3": false,
+     "f_4": false
+    }
+   }
+  ],
+  "joints": [
+   {
+    "type": "lpj",
+    "d": {
+     "cc": false,
+     "bf": 0,
+     "dl": true
+    },
+    "ba": 6,
+    "bb": -1,
+    "pax": 30.416666666666668,
+    "pay": 20.833333333333332,
+    "pa": 1.5707963267948966,
+    "pf": 0,
+    "pl": 0,
+    "pu": 0,
+    "plen": 0,
+    "pms": 0
+   }
+  ],
+  "bro": [
+   1,
+   0,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "ss": [],
+  "ppm": 12
+ },
+ "discs": [
+  {
+   "x": 4.166666666666667,
+   "y": 38.541666666666664,
+   "xv": 0,
+   "yv": 0,
+   "a": 0,
+   "av": 0,
+   "a1a": 1000,
+   "team": 3,
+   "a1": false,
+   "a2": false,
+   "ni": false,
+   "name": "Bluede"
+  },
+  {
+   "x": 56.666666666666664,
+   "y": 38.541666666666664,
+   "xv": 0,
+   "yv": 0,
+   "a": 0,
+   "av": 0,
+   "a1a": 1000,
+   "team": 2,
+   "a1": false,
+   "a2": false,
+   "ni": false,
+   "name": "Redde"
+  },
+  {
+   "x": 22.083333333333332,
+   "y": 38.541666666666664,
+   "xv": 0,
+   "yv": 0,
+   "a": 0,
+   "av": 0,
+   "a1a": 1000,
+   "team": 3,
+   "a1": false,
+   "a2": false,
+   "ni": false,
+   "name": "Blueof"
+  },
+  {
+   "x": 38.75,
+   "y": 38.541666666666664,
+   "xv": 0,
+   "yv": 0,
+   "a": 0,
+   "av": 0,
+   "a1a": 1000,
+   "team": 2,
+   "a1": false,
+   "a2": false,
+   "ni": false,
+   "name": "Redof"
+  }
+ ],
+ "scores": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "deviations": [
+  {
+   "body": "Base",
+   "index": null,
+   "from": "dynamic",
+   "to": "static",
+   "reason": "authored constant force is a saturating ~1e5/tick value",
+   "cf": [
+    0,
+    -99999
+   ]
+  }
+ ]
+}
