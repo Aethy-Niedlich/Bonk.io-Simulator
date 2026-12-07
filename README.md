@@ -109,7 +109,8 @@ the harness cannot boot it. Use `--from <dir>` with locally saved
 may not have a compatible build. Fetch rejects a client without a boot anchor
 and leaves existing vendor files unchanged. bonk.io's client is proprietary:
 **never commit it**, including raw files or generated wrappers. See
-[troubleshooting](docs/EMBEDDING.md#troubleshooting).
+[troubleshooting](docs/EMBEDDING.md#troubleshooting) and the
+[client build notes](docs/CLIENT-BUILD.md).
 
 ### Using it from your own bot project
 
