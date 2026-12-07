@@ -1,7 +1,7 @@
 # Is this a good simulator to train bots on?
 
-Direct answer: **yes for mechanics and RL plumbing, with two specific limits you
-must design around.** Everything below is measured on this codebase, not estimated.
+The historical results below are unverified in the current setup audit. A
+compatible client is needed to reproduce them; see the throughput status below.
 
 ## What is genuinely faithful
 
@@ -23,20 +23,19 @@ trajectories (checked over 400 ticks in classic, VTOL, football and death arrows
 comparable and bugs bisectable, and it is not free — it is why the engine is
 driven through a single synchronous tick function.
 
-**Throughput is not the bottleneck.** Measured, 8 envs, 1 thread, CPU only:
+## Throughput
 
-| arena | env-steps/s | per-tick cost (8 envs) |
-|---|---|---|
-| classic 4p | 8 666 | 0.92 ms |
-| grapple 2p | 14 101 | 0.57 ms |
-| death arrows 4p | 6 216 | 1.29 ms |
-| VTOL 4p | 9 798 | 0.82 ms |
-| football 6p | 17 882 | 0.45 ms |
+No throughput measurement is available from the current audit: a compatible
+client was not available. The previous rates lacked enough provenance to compare.
 
-So ~100 k–1 M simulated ticks per minute. Learning is limited by your reward
-design and sample efficiency, not by the simulator. (Policies here are plain
-128×128 MLPs trained on CPU; the trainer and the env are the parts worth keeping,
-the network is a placeholder.)
+| machine | Node | arena | envs | players per arena | frame_skip | physics ticks/s | decisions/s |
+|---|---|---|---|---|---|---|---|
+| Intel Xeon Processor @ 2.60GHz, 2 available CPUs (audit host) | v22.22.3 | classic (planned) | 8 | 8 | 1 | unverified | unverified |
+
+Host details checked with `lscpu` and `node --version`; no benchmark ran. A
+physics tick means one arena physics step; a decision means one action per
+environment. Rates should be measured across all environments and reported with
+the benchmark command and machine, not inferred from the old tables.
 
 ## The two real limits
 
@@ -122,8 +121,7 @@ The player (and every still in `docs/`) draws with bonk's own `CanvasHandler` /
   exports a frozen object), so instrumenting the leak meant counting
   `RenderTexture.create` rather than patching `Texture.from`.
 
-Throughput of the headless renderer, 730x500, one CPU thread: ~150–380 fps
-depending on arena (Volleyball ~180; the small test maps ~350).
+Historical renderer throughput figures are unverified in this audit.
 
 ## What is not modelled
 

@@ -1,5 +1,8 @@
 # bonk.io simulation — for reinforcement learning
 
+> Historical numerical results in this README are unverified in the current
+> setup audit; they are not new measurements. Reproduce them before relying on them.
+
 A high-fidelity bonk.io environment that runs **bonk.io's own physics engine**
 (bonk's shipped `alpha2s.js` on bonk's patched Box2D build) headless, at its real
 30 Hz step rate, with an OpenAI-Gym-style API for RL.
@@ -80,7 +83,7 @@ python3 rl/evaluate.py --ckpt rl/checkpoints/main.pt --episodes 64
 python3 rl/plot.py --tag main
 ```
 
-Requires Node 18+ and Python 3.10+ (`torch`, `numpy`; `matplotlib` for plots).
+Requires Node 20+ and Python 3.10+ (`torch`, `numpy`; `matplotlib` for plots).
 
 ### Scope: a simulator, not an RL project
 
@@ -179,18 +182,8 @@ env.map()        # arena geometry for custom rendering
 
 ### Throughput
 
-One Node process hosts all arenas (the engine shares one Box2D world and resets
-it per step, which is what bonk itself does). On a 2-core sandbox:
-
-| setup | physics steps/s |
-|---|---|
-| 8 arenas × 8 players | ~1,200 |
-| single arena, 2 players | ~1,000 |
-| bot-free single disc | ~4,000 |
-
-Because a `frame_skip=8` decision costs 8 physics steps, that is ~150
-decisions/s of training data on 2 cores — scale by adding processes
-(`BonkEnv` per process).
+See the [canonical throughput table](docs/SIMULATOR_QUALITY.md#throughput)
+for configuration, units and measurement status.
 
 ---
 
