@@ -1,11 +1,17 @@
 # bonk.io — measured constants & formats
 
-Everything here was read out of **bonk.io's own shipped client**, not guessed.
-The client (`js/alpha2s.js`) is string-encrypted + control-flow-flattened, but it
-self-decrypts at load, so `Physics.prototype.step.toString()` yields readable
-source. `engine/dump_step.js` is that dump (~56 KB) and is the citation source
-below. Patched Box2D is `js/physics/box2dweb/Box2DModuleGJMod.js`, wrapped to ESM
-as `engine/vendor/box2d.esm.js`.
+The engine uses bonk.io's own client code, so unit scaling, joint construction
+and the per-tick step contract target that reference implementation, not a
+re-derivation. The owner identifies the reference as a pre-2026 build
+corresponding to the live client no later than 2026-10-13; provenance and values
+have not been independently verified in this audit. The public 2026-era client
+obfuscates physics entry points, so later live-client changes remain unverified.
+Do not assume 1:1 fidelity with today's game. Treat constants as historical
+claims for the reference build, unverified for later builds.
+
+Line citations below refer to `engine/dump_step.js`, which is not in this
+repository and must be produced locally from the same client build. Patched
+Box2D is wrapped locally as `engine/vendor/box2d.esm.js`.
 
 ## Engine identity
 

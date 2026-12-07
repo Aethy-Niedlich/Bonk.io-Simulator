@@ -14,7 +14,7 @@ runs/bonk_frames*/
 rl/checkpoints/*.pt
 .piPTmp/
 
-# fetch guard keeps the previous engine here
+# Older local backups and alternate wrappers
 engine/vendor/*.bak
 engine/vendor/bonk-core.*.mjs
 
@@ -34,3 +34,6 @@ runs/*
 # derived from bonk.io's client — same rule as engine/vendor/: fetch it, don't ship it
 engine/bundle/
 engine/dump_step.js
+
+# Proprietary client files and generated wrappers must never be committed.
+engine/vendor/

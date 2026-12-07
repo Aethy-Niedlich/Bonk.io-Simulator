@@ -1,0 +1,15 @@
+name: Vendor exclusion
+on: [push, pull_request]
+
+jobs:
+  no-vendored-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject tracked vendor files
+        run: |
+          if [ -n "$(git ls-files -- engine/vendor/)" ]; then
+            echo "Do not commit proprietary client files or generated vendor wrappers."
+            git ls-files -- engine/vendor/
+            exit 1
+          fi

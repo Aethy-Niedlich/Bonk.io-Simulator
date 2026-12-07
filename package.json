@@ -5,7 +5,7 @@
   "description": "bonk.io physics simulator \u2014 headless, gamemode-aware, driven from Node or a JSON bridge",
   "scripts": {
     "fetch": "node scripts/fetch_assets.mjs",
-    "test": "node tests/test_engine.mjs && node tests/test_render.mjs && node tests/test_bundle.mjs && node tests/test_maps.mjs && node tests/test_joint_transform.mjs && node tests/test_modes.mjs && node tests/test_shaping.mjs && node tests/test_modes_vf.mjs && node tests/test_browser_death.mjs && node tests/test_consumers.mjs && python3 tests/test_python_pkg.py",
+    "test": "node tests/test_smoke.mjs && node tests/test_engine.mjs && node tests/test_render.mjs && node tests/test_bundle.mjs && node tests/test_maps.mjs && node tests/test_joint_transform.mjs && node tests/test_modes.mjs && node tests/test_shaping.mjs && node tests/test_modes_vf.mjs && node tests/test_browser_death.mjs && node tests/test_consumers.mjs && python3 tests/test_python_pkg.py",
     "play": "node server.mjs",
     "frames": "node engine/dump_frames.mjs",
     "build:web": "node engine/build_browser.mjs",
