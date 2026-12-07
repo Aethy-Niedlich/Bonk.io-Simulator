@@ -16,7 +16,7 @@ A high-fidelity bonk.io environment that runs **bonk.io's own physics engine**
 An honest note, because it changes what you can trust:
 
 **What is exact.** The simulation calls `Physics.prototype.step()` out of bonk.io's
-own client — the same function the browser runs — on the same Box2D build and the
+compatible client — the function that build runs in the browser — on the same Box2D build and the
 same rounded-trig (`SafeTrig`) maths. Every rule that lives in `step()` is
 therefore *identical by construction*, not approximated: move forces, the heavy
 (X) density curve, jump raycast + impulse, collision impulses, deadly fixtures,
@@ -54,14 +54,13 @@ and a heavy ram shoves a victim ~**1/4 as far** as a light ram at top speed.
 ## Quick start
 
 ```bash
-# 1. pull bonk's client files and build the ESM wrappers + browser bundle (one time)
+# 1. build from your locally saved compatible client files
 npm install
-node scripts/fetch_assets.mjs          # or: --from ./dir/with/your/copies
+node scripts/fetch_assets.mjs --from /path/to/client-files
 npm run build:web                      # engine/bundle/bonk-browser.js (~3.4 MB)
 
 # 2. prove the engine + renderer are faithful, and that embedding works
-npm test                               # 70 checks: engine, renderer, maps, joints,
-                                       # modes, consumers (Node + Python), Python pkg
+npm test                               # smoke, engine, renderer, maps, modes, consumers
 
 # 3. play it in a browser (you + bots, 30 Hz live)
 node server.mjs                        # -> http://localhost:8080
@@ -98,13 +97,15 @@ design beyond the defaults, and curriculum. Opponents are scripted bots (plus an
 optional frozen policy), so an agent that beats them has not been shown to beat a
 human — see `docs/SIMULATOR_QUALITY.md` for why that distinction is kept explicit.
 
-> **Note on the engine files.** bonk.io's client is proprietary and is not
-> redistributed here. `scripts/fetch_assets.mjs` pulls it at install time from a
-> public mirror (the same technique as the `Bonkverse/ReplayRenderer` project),
-> or builds from files you saved yourself in the browser console
-> (`fetch("https://bonk.io/js/alpha2s.js")`). The script refuses to overwrite a
-> working engine with a client build it cannot boot — see
-> [docs/EMBEDDING.md](docs/EMBEDDING.md#troubleshooting).
+### Client build requirement
+
+The 1:1 engine needs a pre-2026 client. The 2026-era build obfuscates `Physics`;
+the harness cannot boot it. Use `--from <dir>` with locally saved
+`alpha2s.js` and `Box2DModuleGJMod.js` as shown above. The third-party mirror
+may not have a compatible build. Fetch rejects a client without a boot anchor
+and leaves existing vendor files unchanged. bonk.io's client is proprietary:
+**never commit it**, including raw files or generated wrappers. See
+[troubleshooting](docs/EMBEDDING.md#troubleshooting).
 
 ### Using it from your own bot project
 
@@ -536,7 +537,7 @@ client, and all three are produced locally instead:
 
 | not in the repo | how you get it |
 |---|---|
-| `engine/vendor/` (the client, ESM-wrapped) | `node scripts/fetch_assets.mjs` |
+| `engine/vendor/` (the client, ESM-wrapped) | `node scripts/fetch_assets.mjs --from <dir>` |
 | `engine/bundle/bonk-browser.js` | `npm run build:web` |
 | `engine/dump_step.js` (the dumped `step()`, cited by `docs/` as `dump_step.js:NNN`) | extracted once by hand with a JS beautifier/deobfuscator on the `step()` from `engine/vendor/raw/alpha2s.js`; no script ships for it, and none of the code needs it — the line refs in `docs/` are pointers for a reader, not inputs |
 

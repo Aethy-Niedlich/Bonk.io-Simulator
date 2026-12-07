@@ -1,5 +1,8 @@
 # Embedding the simulator in a bot project
 
+> Historical numerical results in this document are unverified in the current
+> setup audit; reproduce them before relying on them.
+
 How to use this simulator from a separate codebase. Three recipes, in the order
 most people want them:
 
@@ -23,11 +26,11 @@ therefore points at a **prepared checkout** — a clone of this repo where
 
 ```bash
 npm install
-npm run fetch          # builds engine/vendor/ from bonk.io's client files
-node tests/test_engine.mjs   # ~1 s, prints "# pass 17"
+npm run fetch -- --from /path/to/client-files  # locally saved compatible client
+npm test
 ```
 
-has been run once. If `npm run fetch` cannot reach the mirror, see
+has been run once. For client compatibility, see
 [troubleshooting](#troubleshooting). The in-repo test suite
 (`tests/test_consumers.mjs`) exercises exactly the two paths below, so if it is
 green, embedding works.
@@ -92,7 +95,7 @@ Other exports: `modes()`, `MODES`, `obsDim`, `actionToInput`, and the map helper
 
 ```bash
 cd bonkio-sim
-npm install && npm run fetch      # once
+npm install && npm run fetch -- --from /path/to/client-files  # once
 pip install -e .                  # installs the `bonkio_sim` package
 ```
 
@@ -197,7 +200,7 @@ If you do not want a symlink to a working tree:
   (`package.json` "files" negations + `.npmignore`) — a tarball that shipped them
   would be redistributing bonk.io's client, which this project does not do.
   `tests/test_consumers.mjs` fails if that ever regresses. The consequence for
-  the consumer: run `npm install && npm run fetch` once inside the installed
+  the consumer: run `npm install && npm run fetch -- --from /path/to/client-files` inside the installed
   package.
 * **`npm run build:lib`** writes a tree-shaken ESM bundle + `.d.ts` into
   `engine/package-lib/` for consumers who only need `createEngine` + `BonkVecEnv`.
@@ -207,22 +210,19 @@ If you do not want a symlink to a working tree:
 
 ## Troubleshooting
 
-**`npm run fetch` cannot download the client.** The mirror is a third-party
-GitHub copy of bonk.io's public JS and may vanish. If you have the files already
-(`alpha2s.js` and `Box2DModuleGJMod.js`, e.g. saved from the browser), build from
-them:
+**Client build cannot boot or the mirror is unavailable.** The 1:1 engine
+needs a pre-2026 client. The 2026-era builds obfuscate `Physics`, and this
+harness cannot boot them. With locally saved `alpha2s.js` and
+`Box2DModuleGJMod.js`, use:
 
 ```bash
 npm run fetch -- --from /path/to/dir-with-those-files
 ```
 
-**`npm run fetch` refuses to overwrite `bonk-core.mjs`.** That is the guard
-working: the copy it downloaded had no boot anchor (a 2026-style obfuscated
-build), which compiles but never returns from the factory, so the engine would
-silently stop working. It kept your working engine, backed it up to
-`engine/vendor/bonk-core.mjs.bak` and wrote the unusable download to
-`engine/vendor/bonk-core.2026.mjs`. Do not pass `--force` unless you have a
-pre-2026 `alpha2s.js`.
+The mirror is third-party and may not have a compatible client. If the boot
+anchor is missing, fetch exits with an error without changing existing vendor
+files, even with `--force`. bonk.io's client is proprietary: never commit the
+raw client or generated wrappers.
 
 **`core is missing FootballPhysics`.** The vendored build predates football.
 Either re-fetch from a source that has it, or add `FootballPhysics` and
@@ -231,7 +231,7 @@ Either re-fetch from a source that has it, or add `FootballPhysics` and
 
 **`RuntimeError: could not find a vendored bonkio-sim checkout`.** `BONKIO_SIM_ROOT`
 does not point at a directory containing `engine/bridge.mjs` **and**
-`engine/vendor/bonk-core.mjs`. Run `npm install && npm run fetch` there.
+`engine/vendor/bonk-core.mjs`. Run `npm install && npm run fetch -- --from /path/to/client-files` there.
 
 **The Python step returns 4 values, not 5.** You are on `BonkEnv` (the raw client).
 Use `bonkio_sim.make()` with one arena, or unpack `(obs, rew, done, infos)`.
