@@ -7,9 +7,7 @@
 //   node scripts/fetch_assets.mjs                 # download from a public mirror
 //   node scripts/fetch_assets.mjs --from ./bonk   # build from your own copies
 //
-// If a build of alpha2s.js is newer than the one this harness was verified
-// against, the factory still works but skips the boot-anchor injection (see the
-// note it prints); engine/bonk.mjs then falls back to its vectorised models.
+// A client without a readable boot anchor cannot be used by this harness.
 //
 // What it does
 //   1. downloads  js/alpha2s.js                     (bonk's game code)
@@ -20,16 +18,13 @@
 //
 // Files land in engine/vendor/ and are git-ignored.
 
-import { mkdirSync, writeFileSync, existsSync, readFileSync, copyFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VENDOR = join(HERE, "..", "engine", "vendor");
 const RAW = join(VENDOR, "raw");
-
-// inline marker put on a build that cannot boot (see the guard at the bottom)
-const NO_BOOT_MARK = "//:noboot (downloaded client had no readable boot anchor)\n";
 
 const MIRRORS = [
   "https://raw.githubusercontent.com/Muwei-TA/rea-bonk/main/public/js",
@@ -86,9 +81,7 @@ function buildCore(src) {
     "\t\tGraphicsHandler, PlayerRenderer, SoundHandler, game };\n\n";
 
   // The 2026 build hides property names behind an obfuscated rewrite, so these
-  // readable anchors only exist in the pre-2026 build. If none is found the
-  // factory wrapper is still valid — `return` simply never runs and core.PHYS =
-  // null, which engine/bonk.mjs uses to pick its fallback path.
+  // readable anchors only exist in the pre-2026 build.
   const anchors = [
     /const f0v49 = new Howl\(/,
     /moment\.updateLocale/,
@@ -99,9 +92,7 @@ function buildCore(src) {
     if (a.test(src)) { src = src.replace(a, m => exportReturn + m); injected = true; break; }
   }
   if (!injected) {
-    console.warn("  note: no readable boot anchor (2026-style build) — factory will not return;");
-    console.warn("        the replay-renderer technique needs the pre-2026 client.");
-    src = NO_BOOT_MARK + src;
+    throw new Error("no readable boot anchor: 2026-era obfuscated client; the pre-2026 build is required");
   }
 
   // ── instrumentation: expose football's root container ────────────────────
@@ -167,45 +158,31 @@ const fromIdx = process.argv.indexOf("--from");
 const FROM = fromIdx >= 0 ? process.argv[fromIdx + 1] : null;
 
 console.log(FROM ? `using local client files from ${FROM}` : "fetching bonk.io client assets into engine/vendor/ …");
-mkdirSync(RAW, { recursive: true });
-
+const sources = new Map();
 for (const [remote, local] of FILES) {
   const target = join(RAW, local);
-  if (existsSync(target)) { console.log(`  ${local} already present`); continue; }
   if (FROM) {
     const cands = [join(FROM, local), join(FROM, "physics", "box2dweb", local), join(FROM, "js", local)];
     const hit = cands.find(c => existsSync(c));
     if (!hit) throw new Error(`--from: could not find ${local} under ${FROM}`);
-    copyFileSync(hit, target);
-    console.log(`  copied ${hit}`);
-    continue;
+    sources.set(local, readFileSync(hit, "utf8"));
+    console.log(`  read ${hit}`);
+  } else if (existsSync(target)) {
+    sources.set(local, readFileSync(target, "utf8"));
+    console.log(`  ${local} already present`);
+  } else {
+    sources.set(local, await fetchFirst(MIRRORS, remote));
   }
-  const text = await fetchFirst(MIRRORS, remote);
-  writeFileSync(target, text);
 }
 
 console.log("building ESM wrappers …");
-const core = buildCore(readFileSync(join(RAW, "alpha2s.js"), "utf8"));
-
-// A build without the boot anchor compiles but never returns from the factory,
-// so it silently disables the whole engine. Refuse to clobber a working copy
-// with it: keeping someone's engine beats "upgrading" them into a broken tree.
+const core = buildCore(sources.get("alpha2s.js"));
+const box = buildBox2d(sources.get("Box2DModuleGJMod.js"));
+// Do not touch cached sources or wrappers until the boot-anchor check succeeds.
+mkdirSync(RAW, { recursive: true });
+for (const [, local] of FILES) writeFileSync(join(RAW, local), sources.get(local));
 const CORE = join(VENDOR, "bonk-core.mjs");
-const NO_BOOT = "//:noboot";
-if (core.includes(NO_BOOT) && existsSync(CORE) && !readFileSync(CORE, "utf8").includes(NO_BOOT)) {
-  const backup = CORE + ".bak";
-  copyFileSync(CORE, backup);
-  writeFileSync(join(VENDOR, "bonk-core.2026.mjs"), core);
-  if (!process.argv.includes("--force")) {
-    console.log("  the downloaded client is a 2026-style build (no boot anchor) — it cannot");
-    console.log(`  boot, so the existing working engine was kept (backed up to ${backup.replace(process.cwd() + "/", "")},`);
-    console.log(`  new build written to engine/vendor/bonk-core.2026.mjs). Use --force to overwrite anyway.`);
-    process.exit(0);
-  }
-  console.log("  --force: overwriting the working engine with the 2026 build (it will not boot)");
-}
 writeFileSync(CORE, core);
-const box = buildBox2d(readFileSync(join(RAW, "Box2DModuleGJMod.js"), "utf8"));
 writeFileSync(join(VENDOR, "box2d.esm.js"), box);
 
 console.log(`done: engine/vendor/bonk-core.mjs (${(core.length / 1024).toFixed(0)} KB), ` +
