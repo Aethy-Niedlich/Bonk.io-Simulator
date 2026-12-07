@@ -15,12 +15,13 @@ A high-fidelity bonk.io environment that runs **bonk.io's own physics engine**
 
 An honest note, because it changes what you can trust:
 
-**What is exact.** The simulation calls `Physics.prototype.step()` out of bonk.io's
-compatible client — the function that build runs in the browser — on the same Box2D build and the
-same rounded-trig (`SafeTrig`) maths. Every rule that lives in `step()` is
-therefore *identical by construction*, not approximated: move forces, the heavy
-(X) density curve, jump raycast + impulse, collision impulses, deadly fixtures,
-ring-out bounds, round/scoring logic. Determinism is bit-exact across runs.
+**Reference build.** The engine calls bonk.io's own compatible client code, so
+unit scaling, joint construction and the per-tick step contract target the same
+implementation, rather than being re-derived. The owner identifies the reference
+as a pre-2026 build corresponding to the live client no later than 2026-10-13;
+that provenance and fidelity have not been independently verified in this audit.
+Later live-client changes are unverified: the public 2026-era build has
+obfuscated physics entry points. Do not assume 1:1 fidelity with today's game.
 
 **What is not.** Bonking in real bonk.io is client-side: the rules live in
 `step()`, but the **netcode** (input prediction, server reconciliation, 30 Hz
@@ -31,10 +32,11 @@ the internet.
 
 **Provenance.** The constants below were read out of the decrypted client, not
 guessed. See [`docs/REFERENCE.md`](docs/REFERENCE.md) for every value and the
-line of `step()` it came from. `engine/dump_step.js` is the dumped source used as
-evidence.
+line of `step()` it came from. Its cited `engine/dump_step.js` is not tracked;
+it must be produced locally from the same compatible client. Constants are
+reported for that build and are unverified for later versions.
 
-| Quantity | bonk.io's actual value (measured) |
+| Quantity | reference-build value (historical; unverified in this audit) |
 |---|---|
 | Step rate | 30 Hz, fixed |
 | Gravity | `b2World(0, 20)` |
@@ -61,6 +63,8 @@ npm run build:web                      # engine/bundle/bonk-browser.js (~3.4 MB)
 
 # 2. prove the engine + renderer are faithful, and that embedding works
 npm test                               # smoke, engine, renderer, maps, modes, consumers
+# Owner-reported prior suite: 82 leaf checks (72 Node + 10 Python), unverified here;
+# the new smoke test is additional.
 
 # 3. play it in a browser (you + bots, 30 Hz live)
 node server.mjs                        # -> http://localhost:8080
@@ -325,14 +329,15 @@ engine/
   core/               SafeTrig (bonk's rounded trig) + headless loader
   vendor/             (git-ignored) bonk's alpha2s.js + patched Box2D, wrapped as ESM
   maps/volleyball.json  real map geometry + spawns from a recorded bonk replay
-  dump_step.js        decrypted Physics.step() source — the evidence for REFERENCE.md
+  dump_step.js        NOT tracked — reference for REFERENCE.md line citations;
+                      produce locally from the same compatible client build
   render_bonk.mjs     headless bonk.io renderer (CanvasHandler on Pixi's Canvas backend)
   render_frames.mjs   renders a bot match to PNG frames
   pngs_to_gif.py      frames -> looping GIF
   dom_shim.mjs        browser surface Pixi/bonk need under Node
   browser_boot.js     browser entry: PIXI facade + bonk core + SafeTrig
   build_browser.mjs   esbuild bundler -> engine/bundle/bonk-browser.js
-  bundle/             built browser bundle (3.4 MB, committed for zero-install play)
+  bundle/             built browser bundle, NOT tracked; rebuild with npm run build:web
   maps/load.mjs       Node-only map loading (realArena)
 server.mjs            30 Hz live player (SSE) with keyboard control
 web/index.html        self-contained player shell (no CDN assets)
