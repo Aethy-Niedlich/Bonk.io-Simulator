@@ -30,12 +30,45 @@ client was not available. The previous rates lacked enough provenance to compare
 
 | machine | Node | arena | envs | players per arena | frame_skip | physics ticks/s | decisions/s |
 |---|---|---|---|---|---|---|---|
-| Intel Xeon Processor @ 2.60GHz, 2 available CPUs (audit host) | v22.22.3 | classic (planned) | 8 | 8 | 1 | unverified | unverified |
+| Intel Xeon Processor @ 2.60GHz, 2 available CPUs (audit host) | v22.22.3 | classic (planned) | 8 | 8 | 8 | pending | pending |
 
-Host details checked with `lscpu` and `node --version`; no benchmark ran. A
-physics tick means one arena physics step; a decision means one action per
-environment. Rates should be measured across all environments and reported with
-the benchmark command and machine, not inferred from the old tables.
+Host details checked with `lscpu` and `node --version`; the benchmark below has
+not been run with a compatible client. One physics tick is one call to the
+classic arena physics step; one decision is one supplied action per environment,
+not a policy inference. The old README table used physics steps/s; the old quality
+table used env-steps/s, and neither specified frame_skip, so they cannot be
+compared. Use this command after preparing a compatible client; record its output
+and machine details with the result:
+
+```bash
+lscpu | grep -E '^CPU\(s\)|^Model name:'
+node --version
+node --input-type=module <<'NODE'
+import { createEngine } from './engine/bonk.mjs';
+import { BonkVecEnv } from './engine/env_js.mjs';
+const envs = 8, players = 8, frameSkip = 8, decisions = 300;
+const core = await createEngine();
+const env = new BonkVecEnv(core, { numEnvs: envs, numPlayers: players, learners: 1, arena: 'classic' });
+env.reset();
+let ticks = 0;
+for (const { A } of env.envs) {
+  const step = A.physics.step;
+  A.physics.step = function (...args) { ticks++; return step.apply(this, args); };
+}
+const actions = Array.from({ length: envs }, () => [0]);
+for (let i = 0; i < 30; i++) env.stepFast(actions, frameSkip); // warm-up
+ticks = 0;
+const start = performance.now();
+for (let i = 0; i < decisions; i++) env.stepFast(actions, frameSkip);
+const seconds = (performance.now() - start) / 1000;
+console.log({ envs, players, frameSkip, physicsTicks: ticks,
+  physicsTicksPerSecond: ticks / seconds, decisionsPerSecond: decisions * envs / seconds });
+process.exit(0);
+NODE
+```
+
+The tick counter counts actual physics calls; decisions/s counts actions supplied
+to all environments. No policy-forward-pass cost is included.
 
 ## The two real limits
 
